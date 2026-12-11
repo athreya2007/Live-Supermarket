@@ -1,5 +1,5 @@
-import { HomeShell } from "@/components/HomeShell";
+import { SignInPage } from "@/components/SignInPage";
 
-export default function Home() {
-  return <HomeShell />;
+export default function RootPage() {
+  return <SignInPage />;
 }
