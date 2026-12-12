@@ -40,8 +40,8 @@ export const NEAREST_SUPERMARKETS: Supermarket[] = [
     rating: 4.8,
     image: SLIDER_IMAGES[0],
     stops: [
-      { id: "frame_035", label: "Stop 35 (2:50)", panorama: "/panoramas/frame_035.jpg" },
-      { id: "frame_036", label: "Stop 36 (2:55)", panorama: "/panoramas/frame_036.jpg" },
+      { id: "frame_035", label: "Stop 35 (2:50)", panorama: "/panoramas/Grace%20Supermarket/frame_035.jpg" },
+      { id: "frame_036", label: "Stop 36 (2:55)", panorama: "/panoramas/Grace%20Supermarket/frame_036.jpg" },
     ],
   },
   {
@@ -52,8 +52,8 @@ export const NEAREST_SUPERMARKETS: Supermarket[] = [
     rating: 4.7,
     image: SLIDER_IMAGES[1],
     stops: [
-      { id: "frame_032", label: "Stop 32 (2:35)", panorama: "/panoramas/frame_032.jpg" },
-      { id: "frame_033", label: "Stop 33 (2:40)", panorama: "/panoramas/frame_033.jpg" },
+      { id: "frame_032", label: "Stop 32 (2:35)", panorama: "/panoramas/FreshMart%20Central/frame_032.jpg" },
+      { id: "frame_033", label: "Stop 33 (2:40)", panorama: "/panoramas/FreshMart%20Central/frame_033.jpg" },
     ],
   },
   {
@@ -64,10 +64,10 @@ export const NEAREST_SUPERMARKETS: Supermarket[] = [
     rating: 4.6,
     image: SLIDER_IMAGES[2],
     stops: [
-      { id: "frame_044", label: "Stop 44 (3:35)", panorama: "/panoramas/frame_044.jpg" },
-      { id: "frame_045", label: "Stop 45 (3:40)", panorama: "/panoramas/frame_045.jpg" },
-      { id: "frame_046", label: "Stop 46 (3:45)", panorama: "/panoramas/frame_046.jpg" },
-      { id: "frame_047", label: "Stop 47 (3:50)", panorama: "/panoramas/frame_047.jpg" },
+      { id: "frame_044", label: "Stop 44 (3:35)", panorama: "/panoramas/Nature's%20Basket/frame_044.jpg" },
+      { id: "frame_045", label: "Stop 45 (3:40)", panorama: "/panoramas/Nature's%20Basket/frame_045.jpg" },
+      { id: "frame_046", label: "Stop 46 (3:45)", panorama: "/panoramas/Nature's%20Basket/frame_046.jpg" },
+      { id: "frame_047", label: "Stop 47 (3:50)", panorama: "/panoramas/Nature's%20Basket/frame_047.jpg" },
     ],
   },
   {
@@ -78,9 +78,9 @@ export const NEAREST_SUPERMARKETS: Supermarket[] = [
     rating: 4.5,
     image: SLIDER_IMAGES[3],
     stops: [
-      { id: "frame_090", label: "Stop 90 (7:25)", panorama: "/panoramas/frame_090.jpg" },
-      { id: "frame_091", label: "Stop 91 (7:30)", panorama: "/panoramas/frame_091.jpg" },
-      { id: "frame_092", label: "Stop 92 (7:35)", panorama: "/panoramas/frame_092.jpg" },
+      { id: "frame_090", label: "Stop 90 (7:25)", panorama: "/panoramas/Reliance%20Smart%20Bazaar/frame_090.jpg" },
+      { id: "frame_091", label: "Stop 91 (7:30)", panorama: "/panoramas/Reliance%20Smart%20Bazaar/frame_091.jpg" },
+      { id: "frame_092", label: "Stop 92 (7:35)", panorama: "/panoramas/Reliance%20Smart%20Bazaar/frame_092.jpg" },
     ],
   },
 ];

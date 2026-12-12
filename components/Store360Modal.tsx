@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { ArrowLeft } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ShoppingCart } from "lucide-react";
 
 export interface Stop360 {
   id: string;
@@ -30,9 +30,20 @@ declare global {
   }
 }
 
+interface AnnotationItem {
+  pitch: number;
+  yaw: number;
+  w?: number;
+  h?: number;
+  name: string;
+}
+
 export function Store360Modal({ storeName, stops, onClose }: Store360ModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<ReturnType<NonNullable<Window["pannellum"]>["viewer"]> | null>(null);
+  const [selectedItem, setSelectedItem] = useState<string | null>(null);
+  const [cartItems, setCartItems] = useState<string[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -73,6 +84,15 @@ export function Store360Modal({ storeName, stops, onClose }: Store360ModalProps)
 
       if (!containerRef.current || !window.pannellum) return;
 
+      let catalog: Record<string, AnnotationItem[]> = {};
+      try {
+        const res = await fetch("/annotations.json");
+        if (res.ok) catalog = await res.json();
+      } catch {
+        // ignore missing annotations
+      }
+
+      const hotspotElements: { div: HTMLElement; baseW: number; baseH: number }[] = [];
       const scenes: Record<string, unknown> = {};
       stops.forEach((stop, idx) => {
         const hotSpots: Record<string, unknown>[] = [];
@@ -95,6 +115,50 @@ export function Store360Modal({ storeName, stops, onClose }: Store360ModalProps)
           });
         }
 
+        const items = (catalog[stop.id] ?? []).filter(
+          (item) => item.pitch >= -30 && item.pitch <= 30
+        );
+        items.forEach((item) => {
+          hotSpots.push({
+            pitch: item.pitch,
+            yaw: item.yaw,
+            type: "info",
+            createTooltipFunc: (div: HTMLElement) => {
+              const cosPitch = Math.max(0.25, Math.cos((item.pitch * Math.PI) / 180));
+              const baseW = Math.max(12, Math.round((item.w ?? 28) * cosPitch));
+              const baseH = item.h ?? 28;
+              hotspotElements.push({ div, baseW, baseH });
+
+              div.style.width = `${baseW}px`;
+              div.style.height = `${baseH}px`;
+              div.style.marginLeft = `${-Math.round(baseW / 2)}px`;
+              div.style.marginTop = `${-Math.round(baseH / 2)}px`;
+              div.style.border = "1px dashed rgba(255,255,255,0.4)";
+              div.style.borderRadius = "4px";
+              div.style.background = "transparent";
+              div.style.cursor = "pointer";
+              div.style.pointerEvents = "auto";
+              div.style.zIndex = "5";
+              div.title = item.name;
+              div.onmousedown = (e) => e.stopPropagation();
+              div.ontouchstart = (e) => e.stopPropagation();
+              div.onmouseenter = () => {
+                div.style.border = "2px solid rgba(155,233,181,0.95)";
+                div.style.background = "rgba(255,255,255,0.15)";
+              };
+              div.onmouseleave = () => {
+                div.style.border = "1px dashed rgba(255,255,255,0.4)";
+                div.style.background = "transparent";
+              };
+              div.onclick = (e) => {
+                e.stopPropagation();
+                setSelectedItem(item.name);
+                setCartItems((prev) => [...prev, item.name]);
+              };
+            },
+          });
+        });
+
         scenes[stop.id] = {
           title: `${storeName} — ${stop.label}`,
           type: "equirectangular",
@@ -108,8 +172,21 @@ export function Store360Modal({ storeName, stops, onClose }: Store360ModalProps)
           firstScene: stops[0].id,
           sceneFadeDuration: 400,
           autoLoad: true,
+          hfov: 100,
         },
         scenes,
+      });
+
+      viewer.on("zoomchange", (hfov: unknown) => {
+        const scale = 100 / (typeof hfov === "number" ? hfov : 100);
+        hotspotElements.forEach(({ div, baseW, baseH }) => {
+          const w = Math.round(baseW * scale);
+          const h = Math.round(baseH * scale);
+          div.style.width = `${w}px`;
+          div.style.height = `${h}px`;
+          div.style.marginLeft = `${-Math.round(w / 2)}px`;
+          div.style.marginTop = `${-Math.round(h / 2)}px`;
+        });
       });
 
       viewerRef.current = viewer;
@@ -140,12 +217,65 @@ export function Store360Modal({ storeName, stops, onClose }: Store360ModalProps)
           <span>Back to Home</span>
         </button>
 
-        <span className="px-3 py-1 rounded-full bg-ocean-blue/75 border border-white/20 backdrop-blur-md text-light-on-primary font-label text-label-sm">
-          {storeName}
-        </span>
+        <div className="pointer-events-auto flex items-center gap-2 relative">
+          <span className="px-3 py-1 rounded-full bg-ocean-blue/75 border border-white/20 backdrop-blur-md text-light-on-primary font-label text-label-sm">
+            {storeName}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setCartOpen((prev) => !prev)}
+            aria-label="Toggle cart"
+            className="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ocean-blue/85 hover:bg-ocean-blue border border-white/25 backdrop-blur-md text-light-on-primary font-label text-label-sm shadow-md transition-colors"
+          >
+            <ShoppingCart className="w-4 h-4 text-soft-mint" aria-hidden="true" />
+            <span className="font-mono text-mono-sm">{cartItems.length}</span>
+          </button>
+
+          {cartOpen && (
+            <div className="absolute top-11 right-0 w-64 max-h-72 overflow-y-auto rounded-xl bg-ocean-blue/95 border border-white/25 backdrop-blur-xl p-3 shadow-xl text-light-on-primary">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/15">
+                <span className="font-label text-label-sm text-soft-mint">
+                  Clicked Items ({cartItems.length})
+                </span>
+                {cartItems.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setCartItems([])}
+                    className="font-label text-label-sm text-white/70 hover:text-white"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              {cartItems.length === 0 ? (
+                <p className="font-body text-body-md text-white/70">
+                  Click any item in the 360° view to add it here.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-1.5">
+                  {cartItems.map((item, idx) => (
+                    <li
+                      key={`${item}-${idx}`}
+                      className="px-2.5 py-1.5 rounded-md bg-white/10 font-body text-body-md truncate"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       <div ref={containerRef} className="w-full h-full" />
+
+      {selectedItem && (
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full bg-ocean-blue/90 border border-soft-mint/60 backdrop-blur-md text-light-on-primary font-label text-label-sm shadow-lg">
+          Selected: <span className="text-soft-mint font-semibold">{selectedItem}</span>
+        </div>
+      )}
     </div>
   );
 }
