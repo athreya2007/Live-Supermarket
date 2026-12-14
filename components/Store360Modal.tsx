@@ -278,11 +278,6 @@ export function Store360Modal({ storeName, stops, onClose }: Store360ModalProps)
       <div ref={containerRef} className="w-full h-full" />
 
       {selectedItem && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full bg-ocean-blue/90 border border-soft-mint/60 backdrop-blur-md text-light-on-primary font-label text-label-sm shadow-lg">
-          Selected: <span className="text-soft-mint font-semibold">{selectedItem}</span>
-        </div>
-      )}
-      {selectedItem && (
         <div
           role="status"
           aria-live="polite"
