@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# large raw dataset archive (exceeds GitHub 100MB limit)
+/Images/archive.zip
